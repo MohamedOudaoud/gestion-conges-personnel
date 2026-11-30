@@ -1,0 +1,7 @@
+body {
+    min-height: 100vh;
+}
+
+.navbar form {
+    margin-bottom: 0;
+}
