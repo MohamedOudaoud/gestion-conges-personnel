@@ -1,7 +1,168 @@
+:root {
+    --gc-bg: #f8fafc;
+    --gc-surface: #ffffff;
+    --gc-border: #e2e8f0;
+    --gc-text: #0f172a;
+    --gc-muted: #64748b;
+    --gc-primary: #2563eb;
+    --gc-primary-hover: #1d4ed8;
+    --gc-primary-soft: #eff6ff;
+}
+
 body {
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--gc-bg) !important;
+    color: var(--gc-text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* Minimalist Top Navbar */
+.gc-navbar {
+    background-color: var(--gc-surface);
+    border-bottom: 1px solid var(--gc-border);
+}
+
+.gc-navbar .navbar-brand {
+    color: var(--gc-text);
+    letter-spacing: -0.02em;
+}
+
+.gc-navbar .nav-link {
+    color: var(--gc-muted);
+    font-weight: 500;
+    font-size: 0.925rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 0.375rem;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.gc-navbar .nav-link:hover,
+.gc-navbar .nav-link:focus {
+    color: var(--gc-text);
+    background-color: var(--gc-bg);
 }
 
 .navbar form {
     margin-bottom: 0;
+}
+
+.gc-role-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    background-color: var(--gc-primary-soft);
+    color: var(--gc-primary);
+    border: 1px solid #dbeafe;
+}
+
+/* Clean Cards (Used in Dashboards & Auth) */
+.gc-card {
+    background-color: var(--gc-surface);
+    border: 1px solid var(--gc-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+/* KPI Metric Cards */
+.gc-kpi-card {
+    background-color: var(--gc-surface);
+    border: 1px solid var(--gc-border);
+    border-radius: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    height: 100%;
+}
+
+.gc-kpi-label {
+    font-size: 0.825rem;
+    font-weight: 500;
+    color: var(--gc-muted);
+    margin-bottom: 0.35rem;
+}
+
+.gc-kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--gc-text);
+}
+
+/* Interactive Action Cards */
+.gc-action-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--gc-surface);
+    border: 1px solid var(--gc-border);
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
+    text-decoration: none;
+    color: var(--gc-text);
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gc-action-card:hover {
+    border-color: var(--gc-primary);
+    color: var(--gc-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.gc-icon-box {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--gc-bg);
+    color: var(--gc-primary);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+/* Subtle Table Polish (Upgrades existing list.jsp tables automatically) */
+.table-responsive {
+    background-color: var(--gc-surface);
+    border: 1px solid var(--gc-border);
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table > thead th {
+    background-color: var(--gc-bg);
+    color: var(--gc-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--gc-border);
+    padding: 0.85rem 1rem;
+}
+
+.table > tbody td {
+    padding: 0.85rem 1rem;
+    border-color: var(--gc-border);
+    font-size: 0.925rem;
+}
+
+/* Sticky Minimal Footer */
+.gc-footer {
+    border-top: 1px solid var(--gc-border);
+    background-color: var(--gc-surface);
+    color: var(--gc-muted);
+    margin-top: auto;
 }
