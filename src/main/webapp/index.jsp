@@ -18,22 +18,31 @@
 </head>
 <body>
 <main class="container d-flex flex-column justify-content-center align-items-center min-vh-100 py-5">
-    <div class="gc-card p-4 p-md-5 text-center" style="width: 100%; max-width: 440px;">
-        <div class="gc-icon-box mx-auto mb-3" style="width: 3rem; height: 3rem; font-size: 1.4rem;">
+    <div class="gc-card gc-welcome-card text-center">
+        <div class="gc-icon-box mx-auto mb-4">
             <i class="bi bi-calendar2-check"></i>
         </div>
-        <h1 class="h3 fw-bold mb-2" style="letter-spacing: -0.02em;">GestConges</h1>
-        <p class="text-muted small mb-4">
-            Plateforme interne de gestion, suivi et validation des demandes de congé du personnel.
+        <p class="text-uppercase small fw-bold text-primary mb-3" style="letter-spacing: .12em;">
+            Gestion des congés du personnel
+        </p>
+        <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -.055em;">Du temps pour l'essentiel.</h1>
+        <p class="text-muted mx-auto mb-4" style="max-width: 34rem; line-height: 1.75;">
+            Une plateforme simple pour déposer vos demandes, suivre leur avancement
+            et permettre à votre équipe de planifier sereinement.
         </p>
         <a href="${pageContext.request.contextPath}/login"
-           class="btn btn-primary w-100 py-2 fw-medium d-inline-flex align-items-center justify-content-center gap-2">
+           class="btn btn-primary px-4 py-2 d-inline-flex align-items-center justify-content-center gap-2">
             <span>Accéder à mon espace</span>
             <i class="bi bi-arrow-right"></i>
         </a>
+        <div class="d-flex flex-wrap justify-content-center gap-3 gap-md-4 mt-5 pt-4 border-top">
+            <span class="small text-muted"><i class="bi bi-check-circle text-success me-1"></i>Suivi transparent</span>
+            <span class="small text-muted"><i class="bi bi-people text-primary me-1"></i>Gestion d'équipe</span>
+            <span class="small text-muted"><i class="bi bi-shield-check text-primary me-1"></i>Espace sécurisé</span>
+        </div>
     </div>
     <p class="text-muted small mt-4 mb-0">
-        GestConges &mdash; Espace interne
+        GestConges &mdash; Votre espace professionnel
     </p>
 </main>
 </body>

@@ -7,7 +7,8 @@
 <main class="container py-4 py-md-5">
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
         <div>
-            <h1 class="h3 fw-bold mb-1" style="letter-spacing: -0.02em;">Espace administrateur</h1>
+            <p class="gc-section-title mb-2">Vue d'ensemble</p>
+            <h1 class="h2 gc-page-title fw-bold mb-1">Espace administrateur</h1>
             <p class="text-muted small mb-0">
                 Bienvenue, <c:out value="${sessionScope.employePrenom}"/> <c:out value="${sessionScope.employeNom}"/>.
             </p>
@@ -57,7 +58,7 @@
         </div>
     </c:if>
 
-    <h2 class="h6 text-uppercase text-muted fw-semibold mb-3" style="letter-spacing: 0.04em;">
+    <h2 class="gc-section-title mb-3">
         Supervision des congés
     </h2>
     <div class="row g-3 mb-4">
@@ -87,7 +88,7 @@
         </div>
     </div>
 
-    <h2 class="h6 text-uppercase text-muted fw-semibold mb-3" style="letter-spacing: 0.04em;">
+    <h2 class="gc-section-title mb-3">
         Configuration &amp; référentiels
     </h2>
     <div class="row g-3 mb-4">
@@ -141,7 +142,7 @@
         </div>
     </div>
 
-    <h2 class="h6 text-uppercase text-muted fw-semibold mb-3" style="letter-spacing: 0.04em;">
+    <h2 class="gc-section-title mb-3">
         Espace personnel
     </h2>
     <div class="row g-3">
