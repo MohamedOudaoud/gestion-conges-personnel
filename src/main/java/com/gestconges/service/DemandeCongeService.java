@@ -102,42 +102,44 @@ public class DemandeCongeService {
         try (Session session = HibernateUtil
                 .getSessionFactory()
                 .openSession()) {
-            transaction = session.beginTransaction();
+            try {
+                transaction = session.beginTransaction();
 
-            Employe validator =
-                    employeDAO.findById(session, validatorId);
-            if (validator == null || !validator.isActif()) {
-                throw new IllegalArgumentException(
-                        "Valideur introuvable ou inactif."
-                );
-            }
-
-            DemandeConge request =
-                    demandeCongeDAO.findByIdWithRelations(
-                            session,
-                            requestId
+                Employe validator =
+                        employeDAO.findById(session, validatorId);
+                if (validator == null || !validator.isActif()) {
+                    throw new IllegalArgumentException(
+                            "Valideur introuvable ou inactif."
                     );
-            if (request == null) {
-                throw new IllegalArgumentException(
-                        "Demande de congé introuvable."
-                );
+                }
+
+                DemandeConge request =
+                        demandeCongeDAO.findByIdWithRelations(
+                                session,
+                                requestId
+                        );
+                if (request == null) {
+                    throw new IllegalArgumentException(
+                            "Demande de congé introuvable."
+                    );
+                }
+
+                validateDecisionScope(request, validator);
+                ensurePending(request);
+
+                if (request.getTypeConge().isDecompteSolde()) {
+                    deductBalance(session, request);
+                }
+
+                request.setStatut(StatutDemande.ACCEPTEE);
+                request.setValideur(validator);
+                request.setDateDecision(LocalDateTime.now());
+                demandeCongeDAO.update(session, request);
+                transaction.commit();
+            } catch (RuntimeException exception) {
+                rollback(transaction, exception);
+                throw exception;
             }
-
-            validateDecisionScope(request, validator);
-            ensurePending(request);
-
-            if (request.getTypeConge().isDecompteSolde()) {
-                deductBalance(session, request);
-            }
-
-            request.setStatut(StatutDemande.ACCEPTEE);
-            request.setValideur(validator);
-            request.setDateDecision(LocalDateTime.now());
-            demandeCongeDAO.update(session, request);
-            transaction.commit();
-        } catch (RuntimeException exception) {
-            rollback(transaction);
-            throw exception;
         }
     }
 
@@ -154,39 +156,41 @@ public class DemandeCongeService {
         try (Session session = HibernateUtil
                 .getSessionFactory()
                 .openSession()) {
-            transaction = session.beginTransaction();
+            try {
+                transaction = session.beginTransaction();
 
-            Employe validator =
-                    employeDAO.findById(session, validatorId);
-            if (validator == null || !validator.isActif()) {
-                throw new IllegalArgumentException(
-                        "Valideur introuvable ou inactif."
-                );
-            }
-
-            DemandeConge request =
-                    demandeCongeDAO.findByIdWithRelations(
-                            session,
-                            requestId
+                Employe validator =
+                        employeDAO.findById(session, validatorId);
+                if (validator == null || !validator.isActif()) {
+                    throw new IllegalArgumentException(
+                            "Valideur introuvable ou inactif."
                     );
-            if (request == null) {
-                throw new IllegalArgumentException(
-                        "Demande de congé introuvable."
-                );
+                }
+
+                DemandeConge request =
+                        demandeCongeDAO.findByIdWithRelations(
+                                session,
+                                requestId
+                        );
+                if (request == null) {
+                    throw new IllegalArgumentException(
+                            "Demande de congé introuvable."
+                    );
+                }
+
+                validateDecisionScope(request, validator);
+                ensurePending(request);
+
+                request.setStatut(StatutDemande.REFUSEE);
+                request.setValideur(validator);
+                request.setDateDecision(LocalDateTime.now());
+                request.setCommentaireDecision(comment.trim());
+                demandeCongeDAO.update(session, request);
+                transaction.commit();
+            } catch (RuntimeException exception) {
+                rollback(transaction, exception);
+                throw exception;
             }
-
-            validateDecisionScope(request, validator);
-            ensurePending(request);
-
-            request.setStatut(StatutDemande.REFUSEE);
-            request.setValideur(validator);
-            request.setDateDecision(LocalDateTime.now());
-            request.setCommentaireDecision(comment.trim());
-            demandeCongeDAO.update(session, request);
-            transaction.commit();
-        } catch (RuntimeException exception) {
-            rollback(transaction);
-            throw exception;
         }
     }
 
@@ -213,56 +217,58 @@ public class DemandeCongeService {
         try (Session session = HibernateUtil
                 .getSessionFactory()
                 .openSession()) {
-            transaction = session.beginTransaction();
+            try {
+                transaction = session.beginTransaction();
 
-            Employe employee = employeDAO.findById(session, employeeId);
-            if (employee == null || !employee.isActif()) {
-                throw new IllegalArgumentException(
-                        "Employé introuvable ou inactif."
+                Employe employee = employeDAO.findById(session, employeeId);
+                if (employee == null || !employee.isActif()) {
+                    throw new IllegalArgumentException(
+                            "Employé introuvable ou inactif."
+                    );
+                }
+
+                TypeConge leaveType =
+                        typeCongeDAO.findById(session, leaveTypeId);
+                if (leaveType == null || !leaveType.isActif()) {
+                    throw new IllegalArgumentException(
+                            "Type de congé introuvable ou inactif."
+                    );
+                }
+
+                if (demandeCongeDAO.hasOverlappingActiveRequest(
+                        session,
+                        employeeId,
+                        startDate,
+                        endDate,
+                        null
+                )) {
+                    throw new IllegalArgumentException(
+                            "Vous avez déjà une demande active qui chevauche cette période."
+                    );
+                }
+
+                validateAvailableBalance(
+                        session,
+                        employeeId,
+                        leaveType,
+                        startDate,
+                        workingDays
                 );
-            }
 
-            TypeConge leaveType =
-                    typeCongeDAO.findById(session, leaveTypeId);
-            if (leaveType == null || !leaveType.isActif()) {
-                throw new IllegalArgumentException(
-                        "Type de congé introuvable ou inactif."
+                DemandeConge request = new DemandeConge(
+                        employee,
+                        leaveType,
+                        startDate,
+                        endDate,
+                        workingDays,
+                        normalizeMotif(motif)
                 );
+                demandeCongeDAO.save(session, request);
+                transaction.commit();
+            } catch (RuntimeException exception) {
+                rollback(transaction, exception);
+                throw exception;
             }
-
-            if (demandeCongeDAO.hasOverlappingActiveRequest(
-                    session,
-                    employeeId,
-                    startDate,
-                    endDate,
-                    null
-            )) {
-                throw new IllegalArgumentException(
-                        "Vous avez déjà une demande active qui chevauche cette période."
-                );
-            }
-
-            validateAvailableBalance(
-                    session,
-                    employeeId,
-                    leaveType,
-                    startDate,
-                    workingDays
-            );
-
-            DemandeConge request = new DemandeConge(
-                    employee,
-                    leaveType,
-                    startDate,
-                    endDate,
-                    workingDays,
-                    normalizeMotif(motif)
-            );
-            demandeCongeDAO.save(session, request);
-            transaction.commit();
-        } catch (RuntimeException exception) {
-            rollback(transaction);
-            throw exception;
         }
     }
 
@@ -291,56 +297,58 @@ public class DemandeCongeService {
         try (Session session = HibernateUtil
                 .getSessionFactory()
                 .openSession()) {
-            transaction = session.beginTransaction();
+            try {
+                transaction = session.beginTransaction();
 
-            DemandeConge request =
-                    demandeCongeDAO.findById(session, requestId);
-            if (request == null) {
-                throw new IllegalArgumentException(
-                        "Demande de congé introuvable."
+                DemandeConge request =
+                        demandeCongeDAO.findById(session, requestId);
+                if (request == null) {
+                    throw new IllegalArgumentException(
+                            "Demande de congé introuvable."
+                    );
+                }
+                ensureOwnedBy(request, employeeId);
+                ensurePending(request);
+
+                TypeConge leaveType =
+                        typeCongeDAO.findById(session, leaveTypeId);
+                if (leaveType == null || !leaveType.isActif()) {
+                    throw new IllegalArgumentException(
+                            "Type de congé introuvable ou inactif."
+                    );
+                }
+
+                if (demandeCongeDAO.hasOverlappingActiveRequest(
+                        session,
+                        employeeId,
+                        startDate,
+                        endDate,
+                        requestId
+                )) {
+                    throw new IllegalArgumentException(
+                            "Vous avez déjà une demande active qui chevauche cette période."
+                    );
+                }
+
+                validateAvailableBalance(
+                        session,
+                        employeeId,
+                        leaveType,
+                        startDate,
+                        workingDays
                 );
+
+                request.setTypeConge(leaveType);
+                request.setDateDebut(startDate);
+                request.setDateFin(endDate);
+                request.setNbJours(workingDays);
+                request.setMotif(normalizeMotif(motif));
+                demandeCongeDAO.update(session, request);
+                transaction.commit();
+            } catch (RuntimeException exception) {
+                rollback(transaction, exception);
+                throw exception;
             }
-            ensureOwnedBy(request, employeeId);
-            ensurePending(request);
-
-            TypeConge leaveType =
-                    typeCongeDAO.findById(session, leaveTypeId);
-            if (leaveType == null || !leaveType.isActif()) {
-                throw new IllegalArgumentException(
-                        "Type de congé introuvable ou inactif."
-                );
-            }
-
-            if (demandeCongeDAO.hasOverlappingActiveRequest(
-                    session,
-                    employeeId,
-                    startDate,
-                    endDate,
-                    requestId
-            )) {
-                throw new IllegalArgumentException(
-                        "Vous avez déjà une demande active qui chevauche cette période."
-                );
-            }
-
-            validateAvailableBalance(
-                    session,
-                    employeeId,
-                    leaveType,
-                    startDate,
-                    workingDays
-            );
-
-            request.setTypeConge(leaveType);
-            request.setDateDebut(startDate);
-            request.setDateFin(endDate);
-            request.setNbJours(workingDays);
-            request.setMotif(normalizeMotif(motif));
-            demandeCongeDAO.update(session, request);
-            transaction.commit();
-        } catch (RuntimeException exception) {
-            rollback(transaction);
-            throw exception;
         }
     }
 
@@ -352,24 +360,26 @@ public class DemandeCongeService {
         try (Session session = HibernateUtil
                 .getSessionFactory()
                 .openSession()) {
-            transaction = session.beginTransaction();
+            try {
+                transaction = session.beginTransaction();
 
-            DemandeConge request =
-                    demandeCongeDAO.findById(session, requestId);
-            if (request == null) {
-                throw new IllegalArgumentException(
-                        "Demande de congé introuvable."
-                );
+                DemandeConge request =
+                        demandeCongeDAO.findById(session, requestId);
+                if (request == null) {
+                    throw new IllegalArgumentException(
+                            "Demande de congé introuvable."
+                    );
+                }
+                ensureOwnedBy(request, employeeId);
+                ensurePending(request);
+
+                request.setStatut(StatutDemande.ANNULEE);
+                demandeCongeDAO.update(session, request);
+                transaction.commit();
+            } catch (RuntimeException exception) {
+                rollback(transaction, exception);
+                throw exception;
             }
-            ensureOwnedBy(request, employeeId);
-            ensurePending(request);
-
-            request.setStatut(StatutDemande.ANNULEE);
-            demandeCongeDAO.update(session, request);
-            transaction.commit();
-        } catch (RuntimeException exception) {
-            rollback(transaction);
-            throw exception;
         }
     }
 
@@ -577,9 +587,16 @@ public class DemandeCongeService {
         }
     }
 
-    private void rollback(Transaction transaction) {
-        if (transaction != null && transaction.isActive()) {
-            transaction.rollback();
+    private void rollback(
+            Transaction transaction,
+            RuntimeException originalException
+    ) {
+        try {
+            if (transaction != null && transaction.isActive()) {
+                transaction.rollback();
+            }
+        } catch (RuntimeException rollbackException) {
+            originalException.addSuppressed(rollbackException);
         }
     }
 }
